@@ -1,0 +1,103 @@
+import { describe, it, expect } from "vitest";
+import { stormLevel, maxKp, groupByDay, newestFirst, type KpEntry } from "./kp";
+
+describe("stormLevel", () => {
+  it("Returns 'quiet' at Kp 0", () => {
+    expect(stormLevel(0)).toBe("quiet");
+  });
+  it("Returns 'quiet' at Kp 3.99", () => {
+    expect(stormLevel(3.99)).toBe("quiet");
+  });
+  it("Returns 'unsettled' at Kp 4", () => {
+    expect(stormLevel(4)).toBe("unsettled");
+  });
+  it("Returns 'unruhig' at Kp 4.99", () => {
+    expect(stormLevel(4.99)).toBe("unsettled");
+  });
+  it("Returns 'storm' at Kp 5", () => {
+    expect(stormLevel(5)).toBe("storm");
+  });
+  it("Returns 'storm' at Kp 9", () => {
+    expect(stormLevel(9)).toBe("storm");
+  });
+});
+
+describe("maxKp", () => {
+  it("Returns Kp 5.33 entry", () => {
+    const data: KpEntry[] = [
+      { time: "2026-11-20T00:00", kp: 2.33 },
+      { time: "2026-11-20T03:00", kp: 3 },
+      { time: "2026-11-20T06:00", kp: 5.33 },
+      { time: "2026-11-21T00:00", kp: 1.67 },
+      { time: "2026-11-21T03:00", kp: 4 },
+    ];
+    expect(maxKp(data)).toEqual({ time: "2026-11-20T06:00", kp: 5.33 });
+  });
+  it("Returns undefined", () => {
+    expect(maxKp([])).toBeUndefined();
+  });
+});
+
+describe("groupByDay", () => {
+  it("Return two keys from test data", () => {
+    const data: KpEntry[] = [
+      { time: "2026-11-20T00:00", kp: 2.33 },
+      { time: "2026-11-20T03:00", kp: 3 },
+      { time: "2026-11-20T06:00", kp: 5.33 },
+      { time: "2026-11-21T00:00", kp: 1.67 },
+      { time: "2026-11-21T03:00", kp: 4 },
+    ];
+    expect(Object.keys(groupByDay(data))).toEqual(["2026-11-20", "2026-11-21"]);
+  });
+  it("Return length of 3 at 2026-11-20 from test data", () => {
+    const data: KpEntry[] = [
+      { time: "2026-11-20T00:00", kp: 2.33 },
+      { time: "2026-11-20T03:00", kp: 3 },
+      { time: "2026-11-20T06:00", kp: 5.33 },
+      { time: "2026-11-21T00:00", kp: 1.67 },
+      { time: "2026-11-21T03:00", kp: 4 },
+    ];
+    expect(groupByDay(data)["2026-11-20"]).toHaveLength(3);
+  });
+  it("Return length of 2 at 2026-11-21 from test data", () => {
+    const data: KpEntry[] = [
+      { time: "2026-11-20T00:00", kp: 2.33 },
+      { time: "2026-11-20T03:00", kp: 3 },
+      { time: "2026-11-20T06:00", kp: 5.33 },
+      { time: "2026-11-21T00:00", kp: 1.67 },
+      { time: "2026-11-21T03:00", kp: 4 },
+    ];
+    expect(groupByDay(data)["2026-11-21"]).toHaveLength(2);
+  });
+  it("Return empty object", () => {
+    expect(groupByDay([])).toEqual({});
+  });
+});
+
+describe("newestFirst", () => {
+  it("Sort raw list", () => {
+    const data: KpEntry[] = [
+      { time: "2026-11-20T06:00", kp: 5.33 },
+      { time: "2026-11-21T00:00", kp: 1.67 },
+      { time: "2026-11-20T00:00", kp: 2.33 },
+    ];
+
+    const sortedData: KpEntry[] = [
+      { time: "2026-11-21T00:00", kp: 1.67 },
+      { time: "2026-11-20T06:00", kp: 5.33 },
+      { time: "2026-11-20T00:00", kp: 2.33 },
+    ];
+    expect(newestFirst(data)).toEqual(sortedData);
+  });
+  it("Input is unmodified", () => {
+    const data: KpEntry[] = [
+      { time: "2026-11-20T06:00", kp: 5.33 },
+      { time: "2026-11-21T00:00", kp: 1.67 },
+      { time: "2026-11-20T00:00", kp: 2.33 },
+    ];
+
+    const dataCopy = structuredClone(data);
+    newestFirst(data);
+    expect(data).toEqual(dataCopy);
+  });
+});
