@@ -1,5 +1,5 @@
 import "./KpCard.css";
-import { stormLevel } from "./lib/kp";
+import { levelLabels, stormLevel } from "./lib/kp";
 
 type KpCardProps = {
   time: string;
@@ -13,7 +13,7 @@ export function KpCard({ time, kp }: KpCardProps) {
   return (
     <li className="kp-row" data-level={level}>
       <span className="kp-value">{kp.toFixed(1)}</span>
-      <span className="kp-level">{level}</span>
+      <span className="kp-level">{levelLabels[level]}</span>
       <time className="kp-time" dateTime={`${time}Z`}>
         {label}
       </time>

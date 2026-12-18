@@ -11,14 +11,20 @@ describe("stormLevel", () => {
   it("Returns 'unsettled' at Kp 4", () => {
     expect(stormLevel(4)).toBe("unsettled");
   });
-  it("Returns 'unruhig' at Kp 4.99", () => {
+  it("Returns 'unsettled' at Kp 4.99", () => {
     expect(stormLevel(4.99)).toBe("unsettled");
   });
-  it("Returns 'storm' at Kp 5", () => {
-    expect(stormLevel(5)).toBe("storm");
+  it("Returns 'g1' at Kp 5", () => {
+    expect(stormLevel(5)).toBe("g1");
   });
-  it("Returns 'storm' at Kp 9", () => {
-    expect(stormLevel(9)).toBe("storm");
+  it("Returns 'g1' at Kp 5.99", () => {
+    expect(stormLevel(5.99)).toBe("g1");
+  });
+  it("Returns 'g2plus' at Kp 6", () => {
+    expect(stormLevel(6)).toBe("g2plus");
+  });
+  it("Returns 'g2plus' at Kp 9", () => {
+    expect(stormLevel(9)).toBe("g2plus");
   });
 });
 

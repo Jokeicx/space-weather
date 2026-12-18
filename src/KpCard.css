@@ -25,9 +25,12 @@
   --level-color: var(--kp-unsettled);
 }
 
-/* temporary: split into g1 and g2 once stormLevel has four levels */
-.kp-row[data-level="storm"] {
+.kp-row[data-level="g1"] {
   --level-color: var(--kp-g1);
+}
+
+.kp-row[data-level="g2plus"] {
+  --level-color: var(--kp-g2);
 }
 
 .kp-value {
@@ -41,7 +44,6 @@
 .kp-level {
   grid-area: level;
   font-weight: 600;
-  text-transform: capitalize;
 }
 
 .kp-time {

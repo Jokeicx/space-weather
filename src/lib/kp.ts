@@ -12,15 +12,26 @@ export function maxKp(list: KpEntry[]): KpEntry | undefined {
   return maximum;
 }
 
-export function stormLevel(kp: number): "quiet" | "unsettled" | "storm" {
-  if (kp < 4) {
-    return "quiet";
+export type KpLevel = "quiet" | "unsettled" | "g1" | "g2plus";
+
+export function stormLevel(kp: number): KpLevel {
+  if (kp >= 6) {
+    return "g2plus";
   } else if (kp >= 5) {
-    return "storm";
-  } else {
+    return "g1";
+  } else if (kp >= 4) {
     return "unsettled";
+  } else {
+    return "quiet";
   }
 }
+
+export const levelLabels: Record<KpLevel, string> = {
+  quiet: "Quiet",
+  unsettled: "Unsettled",
+  g1: "G1 minor storm",
+  g2plus: "G2+ storm",
+};
 
 export function groupByDay(list: KpEntry[]): Record<string, KpEntry[]> {
   return groupBy(list, (entry) => entry.time.slice(0, 10));
