@@ -17,7 +17,9 @@ export function KpCard({ time, kp }: KpCardProps) {
       <time className="kp-time" dateTime={`${time}Z`}>
         {label}
       </time>
-      <span style={{ width: `${(kp / 9) * 100}%` }} />
+      <span className="kp-bar" aria-hidden="true">
+        <span style={{ width: `${(kp / 9) * 100}%` }} />
+      </span>
     </li>
   );
 }
