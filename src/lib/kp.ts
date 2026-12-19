@@ -47,3 +47,16 @@ export function groupByDay(list: KpEntry[]): Record<string, KpEntry[]> {
 export function newestFirst(list: KpEntry[]): KpEntry[] {
   return [...list].sort((a, b) => b.time.localeCompare(a.time));
 }
+
+export function barPercent(kp: number): number {
+  if (kp < 0) {
+    return 0;
+  }
+  if (kp > 9) {
+    return 100;
+  }
+
+  const percent = (kp / 9) * 100;
+
+  return percent;
+}

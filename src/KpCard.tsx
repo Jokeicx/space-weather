@@ -1,6 +1,6 @@
 import "./KpCard.css";
 import { formatUTC } from "./lib/format";
-import { levelLabels, stormLevel } from "./lib/kp";
+import { barPercent, levelLabels, stormLevel } from "./lib/kp";
 
 type KpCardProps = {
   time: string;
@@ -19,7 +19,7 @@ export function KpCard({ time, kp }: KpCardProps) {
         {label}
       </time>
       <span className="kp-bar" aria-hidden="true">
-        <span style={{ width: `${(kp / 9) * 100}%` }} />
+        <span style={{ width: `${barPercent(kp)}%` }} />
       </span>
     </li>
   );

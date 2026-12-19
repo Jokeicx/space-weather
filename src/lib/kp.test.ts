@@ -1,5 +1,12 @@
 import { describe, it, expect } from "vitest";
-import { stormLevel, maxKp, groupByDay, newestFirst, type KpEntry } from "./kp";
+import {
+  stormLevel,
+  maxKp,
+  groupByDay,
+  newestFirst,
+  type KpEntry,
+  barPercent,
+} from "./kp";
 
 describe("stormLevel", () => {
   it("Returns 'quiet' at Kp 0", () => {
@@ -105,5 +112,23 @@ describe("newestFirst", () => {
     const dataCopy = structuredClone(data);
     newestFirst(data);
     expect(data).toEqual(dataCopy);
+  });
+});
+
+describe("barPercent", () => {
+  it("Kp 0 returns 0", () => {
+    expect(barPercent(0)).toEqual(0);
+  });
+  it("Kp 4.5 returns 50", () => {
+    expect(barPercent(4.5)).toEqual(50);
+  });
+  it("Kp 9 returns 100", () => {
+    expect(barPercent(9)).toEqual(100);
+  });
+  it("Kp >9 returns 100", () => {
+    expect(barPercent(10)).toEqual(100);
+  });
+  it("Kp <0 returns 0", () => {
+    expect(barPercent(-1)).toEqual(0);
   });
 });
