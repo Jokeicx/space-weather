@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { toKpEntries, toWindEntries, type WindRaw } from "./noaa";
+import {
+  toKpEntries,
+  toMagEntries,
+  toWindEntries,
+  type MagRaw,
+  type WindRaw,
+} from "./noaa";
 
 describe("toKpEntries", () => {
   it("Type conversion from KpRaw to KpEntry", () => {
@@ -90,5 +96,53 @@ describe("toWindEntries", () => {
   });
   it("empty wind list", () => {
     expect(toWindEntries([])).toEqual([]);
+  });
+});
+
+function makeMagRaw(overrides: Partial<MagRaw> = {}): MagRaw {
+  return {
+    time_tag: "2026-12-19T19:30:00",
+    active: true,
+    source: "SOLAR1",
+    bz_gsm: 3.32,
+    bt: 6.27,
+    ...overrides,
+  };
+}
+
+describe("toMagEntries", () => {
+  it("keeps only readings from the active spacecraft", () => {
+    expect(
+      toMagEntries([
+        makeMagRaw({ source: "IMAP", active: false, bz_gsm: 1 }),
+        makeMagRaw(),
+        makeMagRaw({ source: "ACE", active: false, bz_gsm: 2 }),
+      ]),
+    ).toEqual([{ time: "2026-12-19T19:30:00", bz: 3.32, bt: 6.27 }]);
+  });
+
+  it("maps bz_gsm to bz and bt to bt", () => {
+    expect(toMagEntries([makeMagRaw({ bz_gsm: 1.5, bt: 7.5 })])).toEqual([
+      { time: "2026-12-19T19:30:00", bz: 1.5, bt: 7.5 },
+    ]);
+  });
+
+  it("keeps a southward (negative) Bz unchanged", () => {
+    expect(toMagEntries([makeMagRaw({ bz_gsm: -4.9 })])).toEqual([
+      { time: "2026-12-19T19:30:00", bz: -4.9, bt: 6.27 },
+    ]);
+  });
+
+  it("returns an empty list when no spacecraft is active", () => {
+    expect(
+      toMagEntries([
+        makeMagRaw({ active: false }),
+        makeMagRaw({ active: false }),
+      ]),
+    ).toEqual([]);
+  });
+
+  it("returns an empty list for an empty input", () => {
+    expect(toMagEntries([])).toEqual([]);
   });
 });
