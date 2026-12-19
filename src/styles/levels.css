@@ -1,0 +1,15 @@
+[data-level="quiet"] {
+  --level-color: var(--kp-quiet);
+}
+
+[data-level="unsettled"] {
+  --level-color: var(--kp-unsettled);
+}
+
+[data-level="g1"] {
+  --level-color: var(--kp-g1);
+}
+
+[data-level="g2plus"] {
+  --level-color: var(--kp-g2);
+}

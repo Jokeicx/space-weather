@@ -1,0 +1,50 @@
+/* Hero: the latest Kp reading, variant C (editorial) */
+.hero {
+  padding-bottom: var(--space-6);
+  margin-bottom: var(--space-10);
+  border-bottom: var(--border-thin) solid var(--color-rule-strong);
+}
+
+/* short colored mark, the only place the level color appears in the hero */
+.hero::before {
+  content: "";
+  display: block;
+  width: 3rem;
+  height: var(--space-1);
+  margin-bottom: var(--space-3);
+  background: var(--level-color);
+}
+
+.hero p {
+  margin: 0;
+}
+
+.hero-label {
+  font-size: var(--text-label);
+  color: var(--color-text-muted);
+}
+
+.hero-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-6);
+  margin-top: var(--space-2);
+}
+
+.hero-value {
+  font-family: var(--font-display);
+  font-size: var(--text-hero);
+  line-height: var(--leading-none);
+}
+
+.hero-level {
+  font-family: var(--font-display);
+  font-size: var(--text-lead);
+  line-height: var(--leading-snug);
+}
+
+.hero-summary {
+  font-size: var(--text-body);
+  color: var(--color-text-muted);
+}

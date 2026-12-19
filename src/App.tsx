@@ -1,4 +1,5 @@
 import { KpCard } from "./KpCard";
+import { Hero } from "./Hero";
 
 import { useState, useEffect } from "react";
 import { fetchKp, toKpEntries } from "./lib/noaa";
@@ -41,6 +42,15 @@ function App() {
       </main>
     );
   }
+  if (state.entries.length === 0) {
+    return (
+      <main className="page">
+        <p role="status">No Kp data available.</p>
+      </main>
+    );
+  }
+
+  const [latest, ...rest] = state.entries;
 
   return (
     <main className="page">
@@ -51,14 +61,15 @@ function App() {
           or higher is a geomagnetic storm.
         </p>
       </header>
+      <Hero time={latest.time} kp={latest.kp} />
       <ol className="kp-list">
-        {state.entries.slice(0, visibleCount).map((entry) => (
+        {rest.slice(0, visibleCount).map((entry) => (
           <KpCard key={entry.time} time={entry.time} kp={entry.kp} />
         ))}
       </ol>
       <button
         className="more"
-        disabled={visibleCount >= state.entries.length}
+        disabled={visibleCount >= rest.length}
         onClick={() => setVisibleCount((n) => n + 1)}
       >
         Show more

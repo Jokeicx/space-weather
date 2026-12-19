@@ -1,4 +1,5 @@
 import "./KpCard.css";
+import { formatUTC } from "./lib/format";
 import { levelLabels, stormLevel } from "./lib/kp";
 
 type KpCardProps = {
@@ -8,7 +9,7 @@ type KpCardProps = {
 
 export function KpCard({ time, kp }: KpCardProps) {
   const level = stormLevel(kp);
-  const label = `${time.replace("T", " ").slice(0, 16)} UTC`;
+  const label = formatUTC(time);
 
   return (
     <li className="kp-row" data-level={level}>

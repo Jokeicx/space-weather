@@ -33,6 +33,13 @@ export const levelLabels: Record<KpLevel, string> = {
   g2plus: "G2+ storm",
 };
 
+export const levelSummaries: Record<KpLevel, string> = {
+  quiet: "Earth's magnetic field is calm.",
+  unsettled: "Minor disturbances in Earth's magnetic field.",
+  g1: "Aurora is more likely at high latitudes.",
+  g2plus: "Aurora can reach lower latitudes than usual.",
+};
+
 export function groupByDay(list: KpEntry[]): Record<string, KpEntry[]> {
   return groupBy(list, (entry) => entry.time.slice(0, 10));
 }
