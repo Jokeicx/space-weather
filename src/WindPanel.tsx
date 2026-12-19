@@ -1,4 +1,4 @@
-import "./WindPanel.css";
+import "./Panel.css";
 import { formatUTC } from "./lib/format";
 import type { WindState } from "./lib/windState";
 
@@ -9,21 +9,21 @@ type WindPanelProps = {
 export function WindPanel({ state }: WindPanelProps) {
   if (state.status === "loading") {
     return (
-      <p role="status" className="wind-note">
+      <p role="status" className="panel-note">
         Loading solar wind...
       </p>
     );
   }
   if (state.status === "error") {
     return (
-      <p role="alert" className="wind-note">
+      <p role="alert" className="panel-note">
         Solar wind unavailable: {state.message}
       </p>
     );
   }
   if (state.entry === undefined) {
     return (
-      <p role="status" className="wind-note">
+      <p role="status" className="panel-note">
         No active solar wind data.
       </p>
     );
@@ -32,33 +32,33 @@ export function WindPanel({ state }: WindPanelProps) {
   const { time, speed, density, temperature } = state.entry;
 
   return (
-    <section className="wind">
+    <section className="panel">
       <h2 className="section-title">Solar wind</h2>
-      <p className="wind-label">
+      <p className="panel-label">
         Latest reading · <time dateTime={`${time}Z`}>{formatUTC(time)}</time>
       </p>
-      <dl className="wind-grid">
-        <div className="wind-item">
+      <dl className="panel-grid">
+        <div className="panel-item">
           <dt>Speed</dt>
           <dd>
-            <span className="wind-value">{speed.toFixed(0)}</span>{" "}
-            <span className="wind-unit">km/s</span>
+            <span className="panel-value">{speed.toFixed(0)}</span>{" "}
+            <span className="panel-unit">km/s</span>
           </dd>
         </div>
-        <div className="wind-item">
+        <div className="panel-item">
           <dt>Density</dt>
           <dd>
-            <span className="wind-value">{density.toFixed(1)}</span>{" "}
-            <span className="wind-unit">cm⁻³</span>
+            <span className="panel-value">{density.toFixed(1)}</span>{" "}
+            <span className="panel-unit">cm⁻³</span>
           </dd>
         </div>
-        <div className="wind-item">
+        <div className="panel-item">
           <dt>Temperature</dt>
           <dd>
-            <span className="wind-value">
+            <span className="panel-value">
               {temperature.toLocaleString("en-US")}
             </span>{" "}
-            <span className="wind-unit">K</span>
+            <span className="panel-unit">K</span>
           </dd>
         </div>
       </dl>
