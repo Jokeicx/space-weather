@@ -1,13 +1,18 @@
+import { useState, useEffect } from "react";
 import { KpCard } from "./KpCard";
 import { Hero } from "./Hero";
-
-import { useState, useEffect } from "react";
-import { fetchKp, toKpEntries } from "./lib/noaa";
+import { WindPanel } from "./WindPanel";
+import { fetchKp, fetchWind, toKpEntries, toWindEntries } from "./lib/noaa";
 import type { KpState } from "./lib/kpState";
+import type { WindState } from "./lib/windState";
 import { newestFirst } from "./lib/kp";
+import { newestWind } from "./lib/wind";
 
 function App() {
   const [state, setState] = useState<KpState>({ status: "loading" });
+  const [windState, setWindState] = useState<WindState>({
+    status: "loading",
+  });
   const [visibleCount, setVisibleCount] = useState(3);
 
   useEffect(() => {
@@ -26,6 +31,23 @@ function App() {
       }
     }
     load();
+  }, []);
+
+  useEffect(() => {
+    async function loadWind() {
+      try {
+        const rawEntries = await fetchWind();
+        const entry = newestWind(toWindEntries(rawEntries));
+
+        setWindState({ status: "success", entry });
+      } catch (error) {
+        const errorMessage =
+          error instanceof Error ? error.message : "Unknown error";
+        setWindState({ status: "error", message: errorMessage });
+        console.error(`Error: ${errorMessage}`);
+      }
+    }
+    loadWind();
   }, []);
 
   if (state.status === "loading") {
@@ -62,6 +84,8 @@ function App() {
         </p>
       </header>
       <Hero time={latest.time} kp={latest.kp} />
+      <WindPanel state={windState} />
+      <h2 className="section-title">Earlier Kp readings</h2>
       <ol className="kp-list">
         {rest.slice(0, visibleCount).map((entry) => (
           <KpCard key={entry.time} time={entry.time} kp={entry.kp} />

@@ -1,0 +1,52 @@
+/* Wind panel: latest solar wind reading, variant C (editorial) */
+.section-title {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-display);
+  font-size: var(--text-lead);
+  line-height: var(--leading-snug);
+}
+
+.wind {
+  padding-bottom: var(--space-6);
+  margin-bottom: var(--space-10);
+  border-bottom: var(--border-thin) solid var(--color-rule-strong);
+}
+
+.wind-label {
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-label);
+  color: var(--color-text-muted);
+}
+
+.wind-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--measure-stat), 1fr));
+  gap: var(--space-4) var(--space-6);
+  margin: 0;
+}
+
+.wind-item dt {
+  font-size: var(--text-label);
+  color: var(--color-text-muted);
+}
+
+.wind-item dd {
+  margin: 0;
+}
+
+.wind-value {
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  line-height: var(--leading-none);
+  font-variant-numeric: tabular-nums;
+}
+
+.wind-unit {
+  font-size: var(--text-label);
+  color: var(--color-text-muted);
+}
+
+.wind-note {
+  margin: 0 0 var(--space-10);
+  color: var(--color-text-muted);
+}

@@ -53,5 +53,6 @@
   --border-thin: 1px;
   --border-thick: 2px;
   --measure-text: 60ch;
+  --measure-stat: 8rem;
   --opacity-disabled: 0.4;
 }
