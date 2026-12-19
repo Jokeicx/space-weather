@@ -1,3 +1,4 @@
+import { fetchJson } from "./http";
 import type { KpEntry } from "./kp";
 import type { WindEntry } from "./wind";
 
@@ -18,16 +19,9 @@ export type WindRaw = {
 };
 
 export async function fetchKp(): Promise<KpRaw[]> {
-  const response = await fetch(
+  return fetchJson<KpRaw[]>(
     "https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json",
   );
-
-  if (!response.ok) {
-    throw new Error(`Statuscode: ${response.status}`);
-  }
-
-  const data = (await response.json()) as KpRaw[];
-  return data;
 }
 
 export function toKpEntries(raw: KpRaw[]): KpEntry[] {
@@ -35,16 +29,9 @@ export function toKpEntries(raw: KpRaw[]): KpEntry[] {
 }
 
 export async function fetchWind(): Promise<WindRaw[]> {
-  const response = await fetch(
+  return fetchJson<WindRaw[]>(
     "https://services.swpc.noaa.gov/json/rtsw/rtsw_wind_1m.json",
   );
-
-  if (!response.ok) {
-    throw new Error(`Statuscode: ${response.status}`);
-  }
-
-  const data = (await response.json()) as WindRaw[];
-  return data;
 }
 
 export function toWindEntries(raw: WindRaw[]): WindEntry[] {
