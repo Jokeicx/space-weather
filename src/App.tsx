@@ -2,17 +2,28 @@ import { useState, useEffect } from "react";
 import { KpCard } from "./KpCard";
 import { Hero } from "./Hero";
 import { WindPanel } from "./WindPanel";
-import { fetchKp, fetchWind, toKpEntries, toWindEntries } from "./lib/noaa";
+import { MagPanel } from "./MagPanel";
+import {
+  fetchKp,
+  fetchMag,
+  fetchWind,
+  toKpEntries,
+  toMagEntries,
+  toWindEntries,
+} from "./lib/noaa";
 import type { KpState } from "./lib/kpState";
 import type { WindState } from "./lib/windState";
+import type { MagState } from "./lib/magState";
 import { newestFirst } from "./lib/kp";
 import { newestWind } from "./lib/wind";
+import { newestMag } from "./lib/mag";
 
 function App() {
   const [state, setState] = useState<KpState>({ status: "loading" });
   const [windState, setWindState] = useState<WindState>({
     status: "loading",
   });
+  const [magState, setMagState] = useState<MagState>({ status: "loading" });
   const [visibleCount, setVisibleCount] = useState(3);
 
   useEffect(() => {
@@ -50,6 +61,23 @@ function App() {
     loadWind();
   }, []);
 
+  useEffect(() => {
+    async function loadMag() {
+      try {
+        const rawEntries = await fetchMag();
+        const entry = newestMag(toMagEntries(rawEntries));
+
+        setMagState({ status: "success", entry });
+      } catch (error) {
+        const errorMessage =
+          error instanceof Error ? error.message : "Unknown error";
+        setMagState({ status: "error", message: errorMessage });
+        console.error(`Error: ${errorMessage}`);
+      }
+    }
+    loadMag();
+  }, []);
+
   if (state.status === "loading") {
     return (
       <main className="page">
@@ -85,6 +113,7 @@ function App() {
       </header>
       <Hero time={latest.time} kp={latest.kp} />
       <WindPanel state={windState} />
+      <MagPanel state={magState} />
       <h2 className="section-title">Earlier Kp readings</h2>
       <ol className="kp-list">
         {rest.slice(0, visibleCount).map((entry) => (
