@@ -1,11 +1,47 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  fetchKp,
+  fetchMag,
+  fetchWind,
   toKpEntries,
   toMagEntries,
   toWindEntries,
   type MagRaw,
   type WindRaw,
 } from "./noaa";
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+describe("NOAA request URLs", () => {
+  it.each([
+    {
+      name: "fetchKp",
+      fetchFn: fetchKp,
+      url: "https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json",
+    },
+    {
+      name: "fetchWind",
+      fetchFn: fetchWind,
+      url: "https://services.swpc.noaa.gov/json/rtsw/rtsw_wind_1m.json",
+    },
+    {
+      name: "fetchMag",
+      fetchFn: fetchMag,
+      url: "https://services.swpc.noaa.gov/json/rtsw/rtsw_mag_1m.json",
+    },
+  ])("$name requests the expected URL", async ({ fetchFn, url }) => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue({ ok: true, json: async () => [] });
+    vi.stubGlobal("fetch", fetchMock);
+
+    await fetchFn();
+
+    expect(fetchMock).toHaveBeenCalledWith(url);
+  });
+});
 
 describe("toKpEntries", () => {
   it("Type conversion from KpRaw to KpEntry", () => {

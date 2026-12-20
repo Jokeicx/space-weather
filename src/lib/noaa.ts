@@ -56,7 +56,7 @@ export type MagRaw = {
 
 export function fetchMag(): Promise<MagRaw[]> {
   return fetchJson<MagRaw[]>(
-    "https://services.swpc.noaa.gov/json/rtsw/rtsw_mag_1m.json ",
+    "https://services.swpc.noaa.gov/json/rtsw/rtsw_mag_1m.json",
   );
 }
 export function toMagEntries(raw: MagRaw[]): MagEntry[] {
