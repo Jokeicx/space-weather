@@ -1,5 +1,5 @@
 import "./Panel.css";
-import { formatUTC } from "./lib/format";
+import { formatSigned, formatUTC } from "./lib/format";
 import type { MagState } from "./lib/magState";
 
 type MagPanelProps = {
@@ -41,7 +41,7 @@ export function MagPanel({ state }: MagPanelProps) {
         <div className="panel-item">
           <dt>Bz (GSM)</dt>
           <dd>
-            <span className="panel-value">{bz.toFixed(1)}</span>{" "}
+            <span className="panel-value">{formatSigned(bz)}</span>{" "}
             <span className="panel-unit">nT</span>
           </dd>
         </div>
