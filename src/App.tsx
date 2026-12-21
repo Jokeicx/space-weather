@@ -1,96 +1,32 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { KpCard } from "./KpCard";
 import { Hero } from "./Hero";
 import { WindPanel } from "./WindPanel";
 import { MagPanel } from "./MagPanel";
-import {
-  fetchKp,
-  fetchMag,
-  fetchWind,
-  toKpEntries,
-  toMagEntries,
-  toWindEntries,
-} from "./lib/noaa";
-import type { KpState } from "./lib/kpState";
-import type { WindState } from "./lib/windState";
-import type { MagState } from "./lib/magState";
-import { newestByTime } from "./lib/newest";
-import { newestFirst } from "./lib/kp";
+import { loadKp, loadMag, loadWind } from "./lib/loaders";
+import { useLoad } from "./useLoad";
 
 function App() {
-  const [state, setState] = useState<KpState>({ status: "loading" });
-  const [windState, setWindState] = useState<WindState>({
-    status: "loading",
-  });
-  const [magState, setMagState] = useState<MagState>({ status: "loading" });
+  const kp = useLoad(loadKp);
+  const wind = useLoad(loadWind);
+  const mag = useLoad(loadMag);
   const [visibleCount, setVisibleCount] = useState(3);
 
-  useEffect(() => {
-    async function load() {
-      try {
-        const rawEntries = await fetchKp();
-        const entries = newestFirst(toKpEntries(rawEntries));
-
-        setState({ status: "success", entries: entries });
-      } catch (error) {
-        const errorMessage =
-          error instanceof Error ? error.message : "Unknown error";
-        setState({ status: "error", message: errorMessage });
-        console.error(`Error: ${errorMessage}`);
-      }
-    }
-    load();
-  }, []);
-
-  useEffect(() => {
-    async function loadWind() {
-      try {
-        const rawEntries = await fetchWind();
-        const entry = newestByTime(toWindEntries(rawEntries));
-
-        setWindState({ status: "success", entry });
-      } catch (error) {
-        const errorMessage =
-          error instanceof Error ? error.message : "Unknown error";
-        setWindState({ status: "error", message: errorMessage });
-        console.error(`Error: ${errorMessage}`);
-      }
-    }
-    loadWind();
-  }, []);
-
-  useEffect(() => {
-    async function loadMag() {
-      try {
-        const rawEntries = await fetchMag();
-        const entry = newestByTime(toMagEntries(rawEntries));
-
-        setMagState({ status: "success", entry });
-      } catch (error) {
-        const errorMessage =
-          error instanceof Error ? error.message : "Unknown error";
-        setMagState({ status: "error", message: errorMessage });
-        console.error(`Error: ${errorMessage}`);
-      }
-    }
-    loadMag();
-  }, []);
-
-  if (state.status === "loading") {
+  if (kp.status === "loading") {
     return (
       <main className="page">
         <p role="status">Loading...</p>
       </main>
     );
   }
-  if (state.status === "error") {
+  if (kp.status === "error") {
     return (
       <main className="page">
-        <p role="alert">Error: {state.message}</p>
+        <p role="alert">Error: {kp.message}</p>
       </main>
     );
   }
-  if (state.entries.length === 0) {
+  if (kp.data.length === 0) {
     return (
       <main className="page">
         <p role="status">No Kp data available.</p>
@@ -98,7 +34,7 @@ function App() {
     );
   }
 
-  const [latest, ...rest] = state.entries;
+  const [latest, ...rest] = kp.data;
 
   return (
     <main className="page">
@@ -110,8 +46,8 @@ function App() {
         </p>
       </header>
       <Hero time={latest.time} kp={latest.kp} />
-      <WindPanel state={windState} />
-      <MagPanel state={magState} />
+      <WindPanel state={wind} />
+      <MagPanel state={mag} />
       <h2 className="section-title">Earlier Kp readings</h2>
       <ol className="kp-list">
         {rest.slice(0, visibleCount).map((entry) => (

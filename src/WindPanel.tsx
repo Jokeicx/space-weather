@@ -1,9 +1,11 @@
 import "./Panel.css";
+
 import { formatUTC } from "./lib/format";
-import type { WindState } from "./lib/windState";
+import type { LoadState } from "./lib/loadState";
+import type { WindEntry } from "./lib/wind";
 
 type WindPanelProps = {
-  state: WindState;
+  state: LoadState<WindEntry | undefined>;
 };
 
 export function WindPanel({ state }: WindPanelProps) {
@@ -21,7 +23,7 @@ export function WindPanel({ state }: WindPanelProps) {
       </p>
     );
   }
-  if (state.entry === undefined) {
+  if (state.data === undefined) {
     return (
       <p role="status" className="panel-note">
         No active solar wind data.
@@ -29,7 +31,7 @@ export function WindPanel({ state }: WindPanelProps) {
     );
   }
 
-  const { time, speed, density, temperature } = state.entry;
+  const { time, speed, density, temperature } = state.data;
 
   return (
     <section className="panel">

@@ -1,9 +1,10 @@
 import "./Panel.css";
 import { formatSigned, formatUTC } from "./lib/format";
-import type { MagState } from "./lib/magState";
+import type { LoadState } from "./lib/loadState";
+import type { MagEntry } from "./lib/mag";
 
 type MagPanelProps = {
-  state: MagState;
+  state: LoadState<MagEntry | undefined>;
 };
 
 export function MagPanel({ state }: MagPanelProps) {
@@ -21,7 +22,7 @@ export function MagPanel({ state }: MagPanelProps) {
       </p>
     );
   }
-  if (state.entry === undefined) {
+  if (state.data === undefined) {
     return (
       <p role="status" className="panel-note">
         No active magnetic field data.
@@ -29,7 +30,7 @@ export function MagPanel({ state }: MagPanelProps) {
     );
   }
 
-  const { time, bz, bt } = state.entry;
+  const { time, bz, bt } = state.data;
 
   return (
     <section className="panel">
