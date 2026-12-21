@@ -3,13 +3,15 @@ import { KpRow } from "./KpRow";
 import { Hero } from "./Hero";
 import { WindPanel } from "./WindPanel";
 import { MagPanel } from "./MagPanel";
-import { loadKp, loadMag, loadWind } from "./lib/loaders";
+import { XrayPanel } from "./XrayPanel";
+import { loadKp, loadMag, loadWind, loadXray } from "./lib/loaders";
 import { useLoad } from "./useLoad";
 
 function App() {
   const kp = useLoad(loadKp);
   const wind = useLoad(loadWind);
   const mag = useLoad(loadMag);
+  const xray = useLoad(loadXray);
   const [visibleCount, setVisibleCount] = useState(3);
 
   if (kp.status === "loading") {
@@ -48,6 +50,7 @@ function App() {
       <Hero time={latest.time} kp={latest.kp} />
       <WindPanel state={wind} />
       <MagPanel state={mag} />
+      <XrayPanel state={xray} />
       <h2 className="section-title">Earlier Kp readings</h2>
       <ol className="kp-list">
         {rest.slice(0, visibleCount).map((entry) => (
