@@ -1,13 +1,13 @@
-import "./KpCard.css";
+import "./KpRow.css";
 import { formatUTC } from "./lib/format";
 import { barPercent, levelLabels, stormLevel } from "./lib/kp";
 
-type KpCardProps = {
+type KpRowProps = {
   time: string;
   kp: number;
 };
 
-export function KpCard({ time, kp }: KpCardProps) {
+export function KpRow({ time, kp }: KpRowProps) {
   const level = stormLevel(kp);
   const label = formatUTC(time);
 

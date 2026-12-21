@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { KpCard } from "./KpCard";
+import { KpRow } from "./KpRow";
 import { Hero } from "./Hero";
 import { WindPanel } from "./WindPanel";
 import { MagPanel } from "./MagPanel";
@@ -51,7 +51,7 @@ function App() {
       <h2 className="section-title">Earlier Kp readings</h2>
       <ol className="kp-list">
         {rest.slice(0, visibleCount).map((entry) => (
-          <KpCard key={entry.time} time={entry.time} kp={entry.kp} />
+          <KpRow key={entry.time} time={entry.time} kp={entry.kp} />
         ))}
       </ol>
       <button
