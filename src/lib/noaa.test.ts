@@ -3,11 +3,14 @@ import {
   fetchKp,
   fetchMag,
   fetchWind,
+  fetchXray,
   toKpEntries,
   toMagEntries,
   toWindEntries,
+  toXrayEntries,
   type MagRaw,
   type WindRaw,
+  type XrayRaw,
 } from "./noaa";
 
 afterEach(() => {
@@ -30,6 +33,11 @@ describe("NOAA request URLs", () => {
       name: "fetchMag",
       fetchFn: fetchMag,
       url: "https://services.swpc.noaa.gov/json/rtsw/rtsw_mag_1m.json",
+    },
+    {
+      name: "fetchXray",
+      fetchFn: fetchXray,
+      url: "https://services.swpc.noaa.gov/json/goes/primary/xrays-6-hour.json",
     },
   ])("$name requests the expected URL", async ({ fetchFn, url }) => {
     const fetchMock = vi
@@ -180,5 +188,57 @@ describe("toMagEntries", () => {
 
   it("returns an empty list for an empty input", () => {
     expect(toMagEntries([])).toEqual([]);
+  });
+});
+
+function makeXrayRaw(overrides: Partial<XrayRaw> = {}): XrayRaw {
+  return {
+    time_tag: "2026-12-21T04:50:00Z",
+    satellite: 18,
+    flux: 1.4e-7,
+    observed_flux: 1.5e-7,
+    electron_correction: 1e-8,
+    electron_contaminaton: false,
+    energy: "0.1-0.8nm",
+    ...overrides,
+  };
+}
+
+describe("toXrayEntries", () => {
+  it("keeps only the 0.1-0.8nm band", () => {
+    expect(
+      toXrayEntries([
+        makeXrayRaw({ energy: "0.05-0.4nm", flux: 3e-9 }),
+        makeXrayRaw({ energy: "0.1-0.8nm", flux: 1.4e-7 }),
+      ]),
+    ).toEqual([{ time: "2026-12-21T04:50:00", flux: 1.4e-7 }]);
+  });
+
+  it("removes the trailing Z from the timestamp", () => {
+    expect(
+      toXrayEntries([makeXrayRaw({ time_tag: "2026-12-21T04:51:00Z" })]),
+    ).toEqual([{ time: "2026-12-21T04:51:00", flux: 1.4e-7 }]);
+  });
+
+  it("uses the corrected flux, not the observed flux", () => {
+    expect(
+      toXrayEntries([makeXrayRaw({ flux: 1e-7, observed_flux: 9e-7 })]),
+    ).toEqual([{ time: "2026-12-21T04:50:00", flux: 1e-7 }]);
+  });
+
+  it("keeps the order of the entries", () => {
+    expect(
+      toXrayEntries([
+        makeXrayRaw({ time_tag: "2026-12-21T04:52:00Z", flux: 3e-7 }),
+        makeXrayRaw({ time_tag: "2026-12-21T04:50:00Z", flux: 1e-7 }),
+      ]),
+    ).toEqual([
+      { time: "2026-12-21T04:52:00", flux: 3e-7 },
+      { time: "2026-12-21T04:50:00", flux: 1e-7 },
+    ]);
+  });
+
+  it("returns an empty list for an empty input", () => {
+    expect(toXrayEntries([])).toEqual([]);
   });
 });

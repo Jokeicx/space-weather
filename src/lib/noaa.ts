@@ -2,6 +2,7 @@ import { fetchJson } from "./http";
 import type { KpEntry } from "./kp";
 import type { WindEntry } from "./wind";
 import type { MagEntry } from "./mag";
+import type { XrayEntry } from "./xray";
 
 export type KpRaw = {
   time_tag: string;
@@ -19,6 +20,16 @@ export type WindRaw = {
   proton_temperature: number;
 };
 
+export type XrayRaw = {
+  time_tag: string;
+  satellite: number;
+  flux: number;
+  observed_flux: number;
+  electron_correction: number;
+  electron_contaminaton: boolean;
+  energy: string;
+};
+
 export async function fetchKp(): Promise<KpRaw[]> {
   return fetchJson<KpRaw[]>(
     "https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json",
@@ -32,6 +43,12 @@ export function toKpEntries(raw: KpRaw[]): KpEntry[] {
 export async function fetchWind(): Promise<WindRaw[]> {
   return fetchJson<WindRaw[]>(
     "https://services.swpc.noaa.gov/json/rtsw/rtsw_wind_1m.json",
+  );
+}
+
+export async function fetchXray(): Promise<XrayRaw[]> {
+  return fetchJson<XrayRaw[]>(
+    "https://services.swpc.noaa.gov/json/goes/primary/xrays-6-hour.json",
   );
 }
 
@@ -66,5 +83,14 @@ export function toMagEntries(raw: MagRaw[]): MagEntry[] {
       time: entry.time_tag,
       bz: entry.bz_gsm,
       bt: entry.bt,
+    }));
+}
+
+export function toXrayEntries(raw: XrayRaw[]): XrayEntry[] {
+  return raw
+    .filter((entry) => entry.energy === "0.1-0.8nm")
+    .map<XrayEntry>((entry) => ({
+      time: entry.time_tag.replace(/Z$/, ""),
+      flux: entry.flux,
     }));
 }
