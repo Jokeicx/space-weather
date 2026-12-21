@@ -3,10 +3,10 @@ import {
   stormLevel,
   maxKp,
   groupByDay,
-  newestFirst,
   type KpEntry,
   barPercent,
 } from "./kp";
+import { newestByTime } from "./newest";
 
 describe("stormLevel", () => {
   it("Returns 'quiet' at Kp 0", () => {
@@ -100,7 +100,7 @@ describe("newestFirst", () => {
       { time: "2026-11-20T06:00", kp: 5.33 },
       { time: "2026-11-20T00:00", kp: 2.33 },
     ];
-    expect(newestFirst(data)).toEqual(sortedData);
+    expect(newestByTime(data)).toEqual(sortedData);
   });
   it("Input is unmodified", () => {
     const data: KpEntry[] = [
@@ -110,7 +110,7 @@ describe("newestFirst", () => {
     ];
 
     const dataCopy = structuredClone(data);
-    newestFirst(data);
+    newestByTime(data);
     expect(data).toEqual(dataCopy);
   });
 });

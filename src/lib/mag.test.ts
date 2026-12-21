@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { newestMag, type MagEntry } from "./mag";
+import { type MagEntry } from "./mag";
+import { newestByTime } from "./newest";
 
 function makeMag(overrides: Partial<MagEntry> = {}): MagEntry {
   return {
@@ -12,13 +13,13 @@ function makeMag(overrides: Partial<MagEntry> = {}): MagEntry {
 
 describe("newestMag", () => {
   it("returns undefined for an empty list", () => {
-    expect(newestMag([])).toBeUndefined();
+    expect(newestByTime([])).toBeUndefined();
   });
 
   it("returns the only entry of a single-entry list", () => {
     const only = makeMag({ bz: -2 });
 
-    expect(newestMag([only])).toEqual(only);
+    expect(newestByTime([only])).toEqual(only);
   });
 
   it("finds the newest entry regardless of its position", () => {
@@ -26,7 +27,7 @@ describe("newestMag", () => {
     const newest = makeMag({ time: "2026-12-19T12:00:00", bz: -5 });
     const middle = makeMag({ time: "2026-12-19T10:00:00", bz: 2 });
 
-    expect(newestMag([oldest, newest, middle])).toEqual(newest);
+    expect(newestByTime([oldest, newest, middle])).toEqual(newest);
   });
 
   it("does not change the order of the input list", () => {
@@ -34,7 +35,7 @@ describe("newestMag", () => {
     const newest = makeMag({ time: "2026-12-19T12:00:00" });
     const list = [oldest, newest];
 
-    newestMag(list);
+    newestByTime(list);
 
     expect(list).toEqual([oldest, newest]);
   });

@@ -14,9 +14,8 @@ import {
 import type { KpState } from "./lib/kpState";
 import type { WindState } from "./lib/windState";
 import type { MagState } from "./lib/magState";
+import { newestByTime } from "./lib/newest";
 import { newestFirst } from "./lib/kp";
-import { newestWind } from "./lib/wind";
-import { newestMag } from "./lib/mag";
 
 function App() {
   const [state, setState] = useState<KpState>({ status: "loading" });
@@ -30,10 +29,9 @@ function App() {
     async function load() {
       try {
         const rawEntries = await fetchKp();
-        const convertedEntries = toKpEntries(rawEntries);
-        const sortedConvertedEntries = newestFirst(convertedEntries);
+        const entries = newestFirst(toKpEntries(rawEntries));
 
-        setState({ status: "success", entries: sortedConvertedEntries });
+        setState({ status: "success", entries: entries });
       } catch (error) {
         const errorMessage =
           error instanceof Error ? error.message : "Unknown error";
@@ -48,7 +46,7 @@ function App() {
     async function loadWind() {
       try {
         const rawEntries = await fetchWind();
-        const entry = newestWind(toWindEntries(rawEntries));
+        const entry = newestByTime(toWindEntries(rawEntries));
 
         setWindState({ status: "success", entry });
       } catch (error) {
@@ -65,7 +63,7 @@ function App() {
     async function loadMag() {
       try {
         const rawEntries = await fetchMag();
-        const entry = newestMag(toMagEntries(rawEntries));
+        const entry = newestByTime(toMagEntries(rawEntries));
 
         setMagState({ status: "success", entry });
       } catch (error) {

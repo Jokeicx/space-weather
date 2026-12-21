@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { newestWind, type WindEntry } from "./wind";
+import { type WindEntry } from "./wind";
+import { newestByTime } from "./newest";
 
 function makeWind(overrides: Partial<WindEntry> = {}): WindEntry {
   return {
@@ -13,13 +14,13 @@ function makeWind(overrides: Partial<WindEntry> = {}): WindEntry {
 
 describe("newestWind", () => {
   it("returns undefined for an empty list", () => {
-    expect(newestWind([])).toBeUndefined();
+    expect(newestByTime([])).toBeUndefined();
   });
 
   it("returns the only entry of a single-entry list", () => {
     const only = makeWind({ speed: 350 });
 
-    expect(newestWind([only])).toEqual(only);
+    expect(newestByTime([only])).toEqual(only);
   });
 
   it("finds the newest entry regardless of its position", () => {
@@ -27,14 +28,14 @@ describe("newestWind", () => {
     const newest = makeWind({ time: "2026-12-19T12:00:00", speed: 500 });
     const middle = makeWind({ time: "2026-12-19T10:00:00", speed: 400 });
 
-    expect(newestWind([oldest, newest, middle])).toEqual(newest);
+    expect(newestByTime([oldest, newest, middle])).toEqual(newest);
   });
   it("does not change the order of the input list", () => {
     const oldest = makeWind({ time: "2026-12-19T08:00:00" });
     const newest = makeWind({ time: "2026-12-19T12:00:00" });
     const list = [oldest, newest];
 
-    newestWind(list);
+    newestByTime(list);
 
     expect(list).toEqual([oldest, newest]);
   });
